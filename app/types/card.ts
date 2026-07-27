@@ -7,14 +7,27 @@ export interface BaseCard {
     hp: number;
     def?: number;
     atk: number;
-    attackPattern: AttackOffcet[];
-    ability: string;
-    abilityType: "active" | "passive";
+    attackPattern: GridOffset[];
+    ability: Ability;
 }
 
-export interface AttackOffcet {
+export interface GridOffset {
     dx: number;
     dy: number;
+}
+
+export interface Ability {
+    id: string;
+    name: string;
+    description: string;
+    type: "ACTIVE" | "PASSIVE";
+    trigger: "ON_ATTACK" | "ON_ACTIVATE";
+    cooldown?: number;
+    payload: {
+        statusType?: "STUN" | "WEAKEN",
+        duration?: number,
+        targetPattern: GridOffset[];
+    };
 }
 
 export interface InGameCard extends BaseCard {
