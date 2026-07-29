@@ -20,6 +20,7 @@
     ],
     "paths": {
       "@/*": ["./*"],
+      "@/assets/*": ["./app/assets/*"],
       "@/lib/*": ["./app/lib/*"],
       "@/types": ["./app/types"],
       "@/components/*": ["./app/components/*"]
