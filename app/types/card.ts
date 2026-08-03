@@ -3,13 +3,16 @@ import { PlayerId } from './';
 export interface BaseCard {
     id: string;
     name: string;
+    role: CardRole;
     lvl: number;
     hp: number;
     def?: number;
     atk: number;
     attackPattern: GridOffset[];
-    ability: Ability;
+    ability?: Ability;
 }
+
+export type CardRole = "WARRIOR" | "RANGER" | "TANK";
 
 export interface GridOffset {
     dx: number;
