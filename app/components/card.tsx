@@ -12,7 +12,7 @@ export default function Card({ card }: { card: BaseCard }) {
 
       <div className="flex items-center justify-between font-bold mt-2 ">
         <div className="flex items-center">
-          <AtkIcon className="size-6 fill-rose-600" />
+          <AtkIcon className="size-6 fill-black" />
           <span>{": " + card.atk}</span>
         </div>
         <div className="flex items-center">
