@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const NAV_LINKS = [
   { name: "Home", href: "/" },
-  { name: "Play", href: "/play" },
+  { name: "Play", href: "/game" },
   { name: "Card Library", href: "/cards" }
 ] as const satisfies { name: string; href: string }[];
 
