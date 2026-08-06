@@ -2,7 +2,7 @@ import { BaseCard } from "@/types";
 import AtkIcon from "@/assets/icons/atk.svg";
 import HpIcon from "@/assets/icons/hp.svg";
 
-export default function Card({ card }: { card: BaseCard }) {
+export function Card({ card }: { card: BaseCard }) {
   return (
     <div className="text-xl bg-emerald-700 border-2 border-emerald-600 rounded-md p-3 flex flex-col gap-4 transition-transform hover:-translate-y-1">
       <div className="font-bold flex justify-between">

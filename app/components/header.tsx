@@ -6,7 +6,7 @@ const NAV_LINKS = [
   { name: "Card Library", href: "/cards" }
 ] as const satisfies { name: string; href: string }[];
 
-export default function Header() {
+export function Header() {
   return (
     <header className="w-full px-4 py-2 border-b">
       <nav className="flex gap-4">
