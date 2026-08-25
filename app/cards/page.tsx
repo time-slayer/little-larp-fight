@@ -1,5 +1,5 @@
 import { MOCK_CARDS } from "@/lib/cards";
-import {Card} from "@/app/components/card";
+import { Card } from "@/app/components/card";
 
 export default function CardsPage() {
   const cards = Object.values(MOCK_CARDS);
@@ -20,5 +20,3 @@ export default function CardsPage() {
     </main>
   );
 }
-
-
