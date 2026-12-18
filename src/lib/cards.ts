@@ -1,8 +1,7 @@
 import type { BaseCard } from '../types'
 
-export const MOCK_CARDS: Record<string, BaseCard> = {
+export const MOCK_CARDS = {
   knight: {
-    id: 'knight',
     name: 'Knight',
     role: 'WARRIOR',
     lvl: 2,
@@ -16,7 +15,6 @@ export const MOCK_CARDS: Record<string, BaseCard> = {
     ],
   },
   golem: {
-    id: 'golem',
     name: 'Golem',
     role: 'TANK',
     lvl: 3,
@@ -30,7 +28,6 @@ export const MOCK_CARDS: Record<string, BaseCard> = {
   },
 
   test: {
-    id: 'test',
     name: 'Test Card',
     role: 'RANGER',
     lvl: 2,
@@ -43,4 +40,6 @@ export const MOCK_CARDS: Record<string, BaseCard> = {
       { dx: 0, dy: -1 }, // top
     ],
   },
-}
+} satisfies Record<string, BaseCard>
+
+export type CardId = keyof typeof MOCK_CARDS

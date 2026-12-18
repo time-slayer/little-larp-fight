@@ -1,7 +1,6 @@
 import type { PlayerId } from './player'
 
-export interface BaseCard {
-  id: string
+export type BaseCard = Readonly<{
   name: string
   role: CardRole
   lvl: number
@@ -10,7 +9,7 @@ export interface BaseCard {
   atk: number
   attackPattern: GridOffset[]
   ability?: Ability
-}
+}>
 
 export type CardRole = 'WARRIOR' | 'RANGER' | 'TANK'
 
@@ -33,9 +32,12 @@ export interface Ability {
   }
 }
 
-export interface InGameCard extends BaseCard {
-  instanceId: string
-  owner: PlayerId
+export interface Unit {
+  readonly instanceId: string
+  readonly cardId: string
+  readonly card: BaseCard
+  readonly owner: PlayerId
   x: number
   y: number
+  currentHp: number
 }
