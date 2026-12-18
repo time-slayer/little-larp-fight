@@ -1,3 +1,4 @@
+import type { GridOffset } from './game'
 import type { PlayerId } from './player'
 
 export type BaseCard = Readonly<{
@@ -12,11 +13,6 @@ export type BaseCard = Readonly<{
 }>
 
 export type CardRole = 'WARRIOR' | 'RANGER' | 'TANK'
-
-export interface GridOffset {
-  dx: number
-  dy: number
-}
 
 export interface Ability {
   id: string
@@ -40,4 +36,6 @@ export interface Unit {
   x: number
   y: number
   currentHp: number
+  hasMoved: boolean
+  hasAttacked: boolean
 }

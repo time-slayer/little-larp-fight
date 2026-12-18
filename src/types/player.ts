@@ -1,1 +1,1 @@
-export type PlayerId = 'player1' | 'player2'
+export type PlayerId = 'p1' | 'p2'

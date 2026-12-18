@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Card from './Card.svelte'
   import {
     BOARD_CONFIG,
     BOARD_TILES,
@@ -21,7 +22,7 @@
       class="flex items-center justify-center w-30 h-40 border rounded-md border-neutral-400"
     >
       {#if unit}
-        <span>Card {unit.card.name}</span>
+        <Card {unit} />
       {:else}
         <span> {tile.x}, {tile.y} </span>
       {/if}
