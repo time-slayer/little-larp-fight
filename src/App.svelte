@@ -5,6 +5,6 @@
   let units = $state(createInitialUnits())
 </script>
 
-<main class="min-h-screen flex items-center justify-center">
+<main class="min-h-screen bg-neutral-800 text-neutral-100 flex items-center justify-center">
   <GameBoard {units} />
 </main>

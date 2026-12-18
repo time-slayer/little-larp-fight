@@ -18,7 +18,7 @@
   {#each BOARD_TILES as tile}
     {@const unit = unitByPos.get(toCoordinateKey(tile.x, tile.y))}
     <div
-      class="flex items-center justify-center w-30 h-40 border rounded-md border-neutral-700"
+      class="flex items-center justify-center w-30 h-40 border rounded-md border-neutral-400"
     >
       {#if unit}
         <span>Card {unit.card.name}</span>
