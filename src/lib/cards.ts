@@ -26,7 +26,23 @@ export const MOCK_CARDS = {
       { dx: 0, dy: -1 }, // top
     ],
   },
-
+  twin: {
+    name: 'Twin',
+    role: 'RANGER',
+    lvl: 4,
+    hp: 3,
+    atk: 2,
+    attackPattern: [
+      { dx: -1, dy: 0 },
+      { dx: -1, dy: -1 },
+      { dx: -1, dy: -2 },
+      { dx: -1, dy: -3 },
+      { dx: 1, dy: 0 },
+      { dx: 1, dy: -1 },
+      { dx: 1, dy: -2 },
+      { dx: 1, dy: -3 },
+    ],
+  },
   test: {
     name: 'Test Card',
     role: 'RANGER',

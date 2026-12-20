@@ -51,7 +51,8 @@ function createInitialUnits(): Unit[] {
     spawnUnit('knight', 'p2', 1, 1),
     spawnUnit('golem', 'p2', 2, 0),
     spawnUnit('knight', 'p1', 1, 5),
-    spawnUnit('golem', 'p1', 2, 5),
+    spawnUnit('golem', 'p1', 2, 4),
+    spawnUnit('twin', 'p1', 2, 5),
   ]
 }
 
@@ -85,8 +86,8 @@ function isInsideBoard(coord: Position): boolean {
   )
 }
 
-function isPositionOccupied(coord: Position, units: readonly Unit[]): boolean {
-  return units.some((unit) => unit.x === coord.x && unit.y === coord.y)
+function getUnitAt(coord: Position, units: readonly Unit[]): Unit | undefined {
+  return units.find((unit) => unit.x === coord.x && unit.y === coord.y)
 }
 
 export function getValidMoves(
@@ -99,7 +100,7 @@ export function getValidMoves(
 
   for (const { dx, dy } of MOVE_OFFSETS) {
     const target: Position = { x: unit.x + dx, y: unit.y + dy }
-    if (isInsideBoard(target) && !isPositionOccupied(target, units)) {
+    if (isInsideBoard(target) && !getUnitAt(target, units)) {
       moves.push(target)
     }
   }
@@ -139,6 +140,24 @@ export function getAttackRange(unit: Unit): Position[] {
   }
 
   return tiles
+}
+
+export function getValidAttacks(
+  unit: Unit,
+  units: readonly Unit[]
+): Position[] {
+  if (unit.hasAttacked) return []
+
+  const attacks: Position[] = []
+
+  for (const pos of getAttackRange(unit)) {
+    const targetUnit = getUnitAt(pos, units)
+    if (targetUnit && targetUnit.owner !== unit.owner) {
+      attacks.push(pos)
+    }
+  }
+
+  return attacks
 }
 
 function getNextPlayer(current: PlayerId): PlayerId {
