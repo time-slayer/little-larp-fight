@@ -1,13 +1,19 @@
 <script lang="ts">
   import GameBoard from './components/GameBoard.svelte'
-  import { createInitialGameState, endTurn, moveUnit } from './lib/game'
+  import {
+    attackUnit,
+    createInitialGameState,
+    endTurn,
+    getValidAttacks,
+    moveUnit,
+  } from './lib/game'
   import type { GameState, Position, Unit } from './types'
 
   let game: GameState = $state(createInitialGameState())
   let selectedUnitId = $state<string | null>(null)
 
   let selectedUnit = $derived(
-    game.units.find((u) => u.instanceId === selectedUnitId) ?? null
+    game.units.find((u) => u.id === selectedUnitId) ?? null
   )
 
   function handleEndTurn() {
@@ -17,14 +23,20 @@
 
   function handleUnitClick(unit: Unit) {
     if (unit.owner === game.currentPlayer) {
-      selectedUnitId =
-        selectedUnitId === unit.instanceId ? null : unit.instanceId
+      selectedUnitId = selectedUnitId === unit.id ? null : unit.id
+      return
+    }
+
+    if (selectedUnit && attackUnit(game, selectedUnit.id, unit.id)) {
+      selectedUnitId = null
     }
   }
 
   function handleEmptyTileClick(tile: Position) {
-    if (selectedUnit && moveUnit(game, selectedUnit.instanceId, tile)) {
-      selectedUnitId = null
+    if (selectedUnit && moveUnit(game, selectedUnit.id, tile)) {
+      if (getValidAttacks(selectedUnit, game.units).length === 0) {
+        selectedUnitId = null
+      }
     }
   }
 </script>

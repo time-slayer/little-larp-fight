@@ -79,20 +79,22 @@
     {@const pos = toCoordinateKey(tile.x, tile.y)}
     {@const unit = unitByPos.get(pos)}
     {@const isSelected = Boolean(
-      unit && unit.instanceId === selectedUnit?.instanceId
+      unit && unit.id === selectedUnit?.id
     )}
     {@const isValidMove = validMoveKeys.has(pos)}
     {@const isInAttackRange = attackRangeKeys.has(pos)}
     {@const isValidAttack = validAttackKeys.has(pos)}
 
     <div
-      class="w-30 h-40 border rounded-md transition-colors {getTileClasses({
-        isSelected,
-        isValidMove,
-        isInAttackRange,
-        isValidAttack,
-        hasUnit: Boolean(unit),
-      })}"
+      class="w-30 h-40 border rounded-md transition-colors ease-out duration-300 {getTileClasses(
+        {
+          isSelected,
+          isValidMove,
+          isInAttackRange,
+          isValidAttack,
+          hasUnit: Boolean(unit),
+        }
+      )}"
     >
       {#if unit}
         <Card {unit} onclick={() => onUnitClick(unit)} />

@@ -34,7 +34,7 @@ function spawnUnit(
   const card = MOCK_CARDS[cardId]
 
   return {
-    instanceId: `${owner}-${cardId}-${x}-${y}`,
+    id: `${owner}-${cardId}-${x}-${y}`,
     cardId,
     card,
     owner,
@@ -90,6 +90,10 @@ function getUnitAt(coord: Position, units: readonly Unit[]): Unit | undefined {
   return units.find((unit) => unit.x === coord.x && unit.y === coord.y)
 }
 
+function getUnitById(unitId: string, units: readonly Unit[]): Unit | undefined {
+  return units.find((unit) => unit.id === unitId)
+}
+
 export function getValidMoves(
   unit: Pick<Unit, 'x' | 'y' | 'hasMoved' | 'hasAttacked'>,
   units: readonly Unit[]
@@ -113,7 +117,7 @@ export function moveUnit(
   unitId: string,
   target: Position
 ): boolean {
-  const unit = state.units.find((unit) => unit.instanceId === unitId)
+  const unit = getUnitById(unitId, state.units)
   if (!unit || unit.owner !== state.currentPlayer) return false
 
   const validMoves = getValidMoves(unit, state.units)
@@ -158,6 +162,33 @@ export function getValidAttacks(
   }
 
   return attacks
+}
+
+export function attackUnit(
+  state: GameState,
+  attackerId: string,
+  targetId: string
+): boolean {
+  const attacker = getUnitById(attackerId, state.units)
+  const target = getUnitById(targetId, state.units)
+  if (!attacker || !target) return false
+  if (attacker.owner !== state.currentPlayer) return false
+  if (attacker.owner === target.owner) return false
+
+  const validAttacks = getValidAttacks(attacker, state.units)
+  const isValid = validAttacks.some(
+    (pos) => pos.x === target.x && pos.y === target.y
+  )
+  if (!isValid) return false
+
+  target.currentHp -= attacker.card.atk
+  attacker.hasAttacked = true
+
+  if (target.currentHp <= 0) {
+    state.units = state.units.filter((unit) => unit.id !== target.id)
+  }
+
+  return true
 }
 
 function getNextPlayer(current: PlayerId): PlayerId {

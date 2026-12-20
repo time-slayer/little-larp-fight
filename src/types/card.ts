@@ -29,7 +29,7 @@ export interface Ability {
 }
 
 export interface Unit {
-  readonly instanceId: string
+  readonly id: string
   readonly cardId: string
   readonly card: BaseCard
   readonly owner: PlayerId
