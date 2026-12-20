@@ -1,7 +1,7 @@
 <script lang="ts">
   import GameBoard from './components/GameBoard.svelte'
   import { createInitialGameState, endTurn, moveUnit } from './lib/game'
-  import type { GameState, GridCoordinate, Unit } from './types'
+  import type { GameState, Position, Unit } from './types'
 
   let game: GameState = $state(createInitialGameState())
   let selectedUnitId = $state<string | null>(null)
@@ -22,7 +22,7 @@
     }
   }
 
-  function handleEmptyTileClick(tile: GridCoordinate) {
+  function handleEmptyTileClick(tile: Position) {
     if (selectedUnit && moveUnit(game, selectedUnit.instanceId, tile)) {
       selectedUnitId = null
     }

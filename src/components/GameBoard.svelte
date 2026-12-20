@@ -7,7 +7,7 @@
     indexUnitsByPosition,
     toCoordinateKey,
   } from '../lib/game'
-  import type { GridCoordinate, Unit } from '../types'
+  import type { Position, Unit } from '../types'
 
   let {
     units,
@@ -18,7 +18,7 @@
     units: Unit[]
     selectedUnit: Unit | null
     onUnitClick: (unit: Unit) => void
-    onEmptyTileClick: (tile: GridCoordinate) => void
+    onEmptyTileClick: (tile: Position) => void
   } = $props()
 
   let unitByPos = $derived(indexUnitsByPosition(units))

@@ -6,12 +6,12 @@ export interface BoardConfig {
   rows: number
 }
 
-export interface GridCoordinate {
+export interface Position {
   readonly x: number
   readonly y: number
 }
 
-export interface GridOffset {
+export interface Offset {
   readonly dx: number
   readonly dy: number
 }

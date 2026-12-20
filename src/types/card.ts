@@ -1,4 +1,4 @@
-import type { GridOffset } from './game'
+import type { Offset } from './game'
 import type { PlayerId } from './player'
 
 export type BaseCard = Readonly<{
@@ -8,7 +8,7 @@ export type BaseCard = Readonly<{
   hp: number
   def?: number
   atk: number
-  attackPattern: GridOffset[]
+  attackPattern: Offset[]
   ability?: Ability
 }>
 
@@ -24,7 +24,7 @@ export interface Ability {
   payload: {
     statusType?: 'STUN' | 'WEAKEN'
     duration?: number
-    targetPattern: GridOffset[]
+    targetPattern: Offset[]
   }
 }
 

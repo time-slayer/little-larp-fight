@@ -1,9 +1,9 @@
 import type {
   BoardConfig,
-  GridCoordinate,
+  Position,
   Unit,
   PlayerId,
-  GridOffset,
+  Offset,
   GameState,
 } from '../types'
 import { MOCK_CARDS, type CardId } from './cards'
@@ -13,8 +13,8 @@ export const BOARD_CONFIG = {
   rows: 6,
 } as const satisfies BoardConfig
 
-function createBoardTiles(): readonly GridCoordinate[] {
-  const tiles: GridCoordinate[] = []
+function createBoardTiles(): readonly Position[] {
+  const tiles: Position[] = []
   for (let y = 0; y < BOARD_CONFIG.rows; y++) {
     for (let x = 0; x < BOARD_CONFIG.columns; x++) {
       tiles.push({ x, y })
@@ -48,10 +48,10 @@ function spawnUnit(
 
 function createInitialUnits(): Unit[] {
   return [
-    spawnUnit('knight', 'p1', 1, 1),
-    spawnUnit('golem', 'p1', 2, 0),
-    spawnUnit('knight', 'p2', 1, 5),
-    spawnUnit('golem', 'p2', 2, 5),
+    spawnUnit('knight', 'p2', 1, 1),
+    spawnUnit('golem', 'p2', 2, 0),
+    spawnUnit('knight', 'p1', 1, 5),
+    spawnUnit('golem', 'p1', 2, 5),
   ]
 }
 
@@ -69,14 +69,14 @@ export function indexUnitsByPosition(
   return new Map(units.map((unit) => [toCoordinateKey(unit.x, unit.y), unit]))
 }
 
-const MOVE_OFFSETS: readonly GridOffset[] = [
+const MOVE_OFFSETS: readonly Offset[] = [
   { dx: 0, dy: -1 },
   { dx: 0, dy: 1 },
   { dx: -1, dy: 0 },
   { dx: 1, dy: 0 },
 ]
 
-function isInsideBoard(coord: GridCoordinate): boolean {
+function isInsideBoard(coord: Position): boolean {
   return (
     coord.x >= 0 &&
     coord.x < BOARD_CONFIG.columns &&
@@ -85,23 +85,20 @@ function isInsideBoard(coord: GridCoordinate): boolean {
   )
 }
 
-function isPositionOccupied(
-  coord: GridCoordinate,
-  units: readonly Unit[]
-): boolean {
+function isPositionOccupied(coord: Position, units: readonly Unit[]): boolean {
   return units.some((unit) => unit.x === coord.x && unit.y === coord.y)
 }
 
 export function getValidMoves(
   unit: Pick<Unit, 'x' | 'y' | 'hasMoved' | 'hasAttacked'>,
   units: readonly Unit[]
-): GridCoordinate[] {
+): Position[] {
   if (unit.hasMoved || unit.hasAttacked) return []
 
-  const moves: GridCoordinate[] = []
+  const moves: Position[] = []
 
   for (const { dx, dy } of MOVE_OFFSETS) {
-    const nextCoordinate: GridCoordinate = { x: unit.x + dx, y: unit.y + dy }
+    const nextCoordinate: Position = { x: unit.x + dx, y: unit.y + dy }
     if (
       isInsideBoard(nextCoordinate) &&
       !isPositionOccupied(nextCoordinate, units)
@@ -109,14 +106,13 @@ export function getValidMoves(
       moves.push(nextCoordinate)
     }
   }
-
   return moves
 }
 
 export function moveUnit(
   state: GameState,
   unitId: string,
-  target: GridCoordinate
+  target: Position
 ): boolean {
   const unit = state.units.find((unit) => unit.instanceId === unitId)
   if (!unit || unit.owner !== state.currentPlayer) return false
