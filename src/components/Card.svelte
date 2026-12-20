@@ -1,7 +1,13 @@
 <script lang="ts">
   import type { Unit } from '../types'
 
-  const { unit }: { unit: Unit } = $props()
+  const { unit, onclick }: { unit: Unit; onclick?: () => void } = $props()
 </script>
 
-<span class="text-center">{unit.instanceId}</span>
+<button
+  type="button"
+  {onclick}
+  class="w-full h-full text-center cursor-pointer"
+>
+  {unit.instanceId}
+</button>
