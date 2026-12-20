@@ -3,11 +3,15 @@
   import {
     BOARD_CONFIG,
     BOARD_TILES,
+    getAttackRange,
     getValidMoves,
     indexUnitsByPosition,
     toCoordinateKey,
+    toPositionKeySet,
   } from '../lib/game'
   import type { Position, Unit } from '../types'
+
+  const EMPTY_KEY_SET: ReadonlySet<string> = new Set()
 
   let {
     units,
@@ -24,14 +28,37 @@
   let unitByPos = $derived(indexUnitsByPosition(units))
 
   const validMoveKeys = $derived(
-    new Set(
-      selectedUnit
-        ? getValidMoves(selectedUnit, units).map((tile) =>
-            toCoordinateKey(tile.x, tile.y)
-          )
-        : []
-    )
+    selectedUnit
+      ? toPositionKeySet(getValidMoves(selectedUnit, units))
+      : EMPTY_KEY_SET
   )
+
+  const attackRangeKeys = $derived(
+    selectedUnit
+      ? toPositionKeySet(getAttackRange(selectedUnit))
+      : EMPTY_KEY_SET
+  )
+
+  function getTileClasses(options: {
+    isSelected: boolean
+    isValidMove: boolean
+    isInAttackRange: boolean
+    hasUnit: boolean
+  }): string {
+    if (options.isSelected) return 'border-amber-400 bg-neutral-700'
+
+    const borderClass = options.isInAttackRange
+      ? 'border-rose-400'
+      : 'border-neutral-400'
+
+    const bgClass = options.isValidMove
+      ? 'bg-emerald-400/10 hover:bg-emerald-400/30'
+      : options.hasUnit
+        ? 'hover:bg-neutral-700'
+        : ''
+
+    return `${borderClass} ${bgClass}`
+  }
 </script>
 
 <section
@@ -41,16 +68,19 @@
   {#each BOARD_TILES as tile}
     {@const pos = toCoordinateKey(tile.x, tile.y)}
     {@const unit = unitByPos.get(pos)}
-    {@const isSelected = unit && unit.instanceId === selectedUnit?.instanceId}
+    {@const isSelected = Boolean(
+      unit && unit.instanceId === selectedUnit?.instanceId
+    )}
     {@const isValidMove = validMoveKeys.has(pos)}
+    {@const isInAttackRange = attackRangeKeys.has(pos)}
+
     <div
-      class="w-30 h-40 border rounded-md transition-colors {isSelected
-        ? 'border-amber-400 bg-neutral-700'
-        : isValidMove
-          ? 'border-emerald-400 bg-emerald-900/10 hover:bg-emerald-900/50'
-          : unit
-            ? 'border-neutral-400 hover:bg-neutral-700'
-            : 'border-neutral-400'}"
+      class="w-30 h-40 border rounded-md transition-colors {getTileClasses({
+        isSelected,
+        isValidMove,
+        isInAttackRange,
+        hasUnit: Boolean(unit),
+      })}"
     >
       {#if unit}
         <Card {unit} onclick={() => onUnitClick(unit)} />

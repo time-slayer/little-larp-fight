@@ -98,14 +98,12 @@ export function getValidMoves(
   const moves: Position[] = []
 
   for (const { dx, dy } of MOVE_OFFSETS) {
-    const nextCoordinate: Position = { x: unit.x + dx, y: unit.y + dy }
-    if (
-      isInsideBoard(nextCoordinate) &&
-      !isPositionOccupied(nextCoordinate, units)
-    ) {
-      moves.push(nextCoordinate)
+    const target: Position = { x: unit.x + dx, y: unit.y + dy }
+    if (isInsideBoard(target) && !isPositionOccupied(target, units)) {
+      moves.push(target)
     }
   }
+
   return moves
 }
 
@@ -129,6 +127,20 @@ export function moveUnit(
   return true
 }
 
+export function getAttackRange(unit: Unit): Position[] {
+  const dir = unit.owner === 'p1' ? 1 : -1
+  const tiles: Position[] = []
+
+  for (const { dx, dy } of unit.card.attackPattern) {
+    const target: Position = { x: unit.x + dx * dir, y: unit.y + dy * dir }
+    if (isInsideBoard(target)) {
+      tiles.push(target)
+    }
+  }
+
+  return tiles
+}
+
 function getNextPlayer(current: PlayerId): PlayerId {
   return current === 'p1' ? 'p2' : 'p1'
 }
@@ -142,4 +154,10 @@ export function endTurn(state: GameState): void {
       unit.hasAttacked = false
     }
   }
+}
+
+export function toPositionKeySet(
+  positions: readonly Position[]
+): ReadonlySet<string> {
+  return new Set<string>(positions.map((pos) => toCoordinateKey(pos.x, pos.y)))
 }
