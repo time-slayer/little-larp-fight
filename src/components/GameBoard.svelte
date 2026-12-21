@@ -53,19 +53,17 @@
     isValidAttack: boolean
     hasUnit: boolean
   }): string {
-    if (options.isSelected) return 'border-amber-400 bg-neutral-700'
+    if (options.isSelected) return 'border-amber-400 ring-1 ring-amber-400'
 
     const borderClass = options.isInAttackRange
       ? 'border-rose-400'
-      : 'border-neutral-400'
+      : 'border-neutral-600'
 
     const bgClass = options.isValidAttack
       ? 'bg-rose-400/10 hover:bg-rose-400/30'
-      : options.isValidMove
-        ? 'bg-emerald-400/10 hover:bg-emerald-400/30'
-        : options.hasUnit
-          ? 'hover:bg-neutral-700'
-          : ''
+      : options.isValidMove || options.hasUnit
+        ? 'hover:bg-neutral-700'
+        : ''
 
     return `${borderClass} ${bgClass}`
   }
@@ -78,15 +76,13 @@
   {#each BOARD_TILES as tile}
     {@const pos = toCoordinateKey(tile.x, tile.y)}
     {@const unit = unitByPos.get(pos)}
-    {@const isSelected = Boolean(
-      unit && unit.id === selectedUnit?.id
-    )}
+    {@const isSelected = Boolean(unit && unit.id === selectedUnit?.id)}
     {@const isValidMove = validMoveKeys.has(pos)}
     {@const isInAttackRange = attackRangeKeys.has(pos)}
     {@const isValidAttack = validAttackKeys.has(pos)}
 
     <div
-      class="w-30 h-40 border rounded-md transition-colors ease-out duration-300 {getTileClasses(
+      class="w-30 h-40 border rounded-md transition-colors ease-out duration-150 {getTileClasses(
         {
           isSelected,
           isValidMove,
@@ -103,10 +99,13 @@
           type="button"
           onclick={() => onEmptyTileClick(tile)}
           aria-label="Tile {tile.x}, {tile.y}"
-          class="w-full h-full text-center {isValidMove
+          class="w-full h-full flex items-center justify-center {isValidMove
             ? 'cursor-pointer'
             : ''}"
         >
+          {#if isValidMove}
+            <span class="size-2 rounded-full bg-neutral-400/50"></span>
+          {/if}
         </button>
       {/if}
     </div>

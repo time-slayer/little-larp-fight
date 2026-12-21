@@ -45,7 +45,13 @@
   class="h-screen bg-neutral-800 text-neutral-100 flex items-center justify-evenly gap-4"
 >
   <aside>
-    <h2 class="text-center mb-4">Turn: {game.currentPlayer}</h2>
+    <h2
+      class="text-center mb-4 {game.currentPlayer === 'p1'
+        ? 'text-sky-400'
+        : 'text-violet-400'}"
+    >
+      Turn: {game.currentPlayer}
+    </h2>
     <button
       class="px-4 py-2 rounded-md bg-mauve-600 hover:bg-mauve-500 cursor-pointer"
       onclick={handleEndTurn}
