@@ -1,0 +1,59 @@
+<script module lang="ts">
+  export type TileState = 'idle' | 'selected' | 'move' | 'attack'
+</script>
+
+<script lang="ts">
+  import type { Position, Unit } from '../types'
+  import Card from './Card.svelte'
+
+  interface Props {
+    tile: Position
+    unit?: Unit
+    state: TileState
+    isInAttackRange: boolean
+    onclick: () => void
+  }
+
+  const { tile, unit, state, isInAttackRange, onclick }: Props = $props()
+
+  const tileClasses = $derived.by(() => {
+    if (state === 'selected') return 'border-amber-400 ring-1 ring-amber-400'
+
+    const borderClass = isInAttackRange
+      ? 'border-rose-400'
+      : 'border-neutral-600'
+
+    const bgClass =
+      state === 'attack'
+        ? 'bg-rose-400/10 hover:bg-rose-400/30'
+        : state === 'move' || unit
+          ? 'hover:bg-neutral-700'
+          : ''
+
+    return `${borderClass} ${bgClass}`
+  })
+</script>
+
+<div
+  class="w-30 h-40 border rounded-md transition-colors ease-out {tileClasses}"
+>
+  {#if unit}
+    <Card {unit} {onclick} />
+  {:else}
+    <button
+      type="button"
+      {onclick}
+      aria-label="Tile {tile.x}, {tile.y}"
+      class="group w-full h-full flex items-center justify-center {state ===
+      'move'
+        ? 'cursor-pointer'
+        : ''}"
+    >
+      {#if state === 'move'}
+        <span
+          class="group-hover:scale-125 transition-transform size-2 rounded-full bg-neutral-400/50"
+        ></span>
+      {/if}
+    </button>
+  {/if}
+</div>

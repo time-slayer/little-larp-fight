@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Card from './Card.svelte'
   import {
     BOARD_CONFIG,
     BOARD_TILES,
@@ -11,10 +10,11 @@
     toPositionKeySet,
   } from '../lib/game'
   import type { Position, Unit } from '../types'
+  import Tile, { type TileState } from './Tile.svelte'
 
   const EMPTY_KEY_SET: ReadonlySet<string> = new Set()
 
-  let {
+  const {
     units,
     selectedUnit,
     onUnitClick,
@@ -26,7 +26,7 @@
     onEmptyTileClick: (tile: Position) => void
   } = $props()
 
-  let unitByPos = $derived(indexUnitsByPosition(units))
+  const unitByPos = $derived(indexUnitsByPosition(units))
 
   const validMoveKeys = $derived(
     selectedUnit
@@ -46,26 +46,11 @@
       : EMPTY_KEY_SET
   )
 
-  function getTileClasses(options: {
-    isSelected: boolean
-    isValidMove: boolean
-    isInAttackRange: boolean
-    isValidAttack: boolean
-    hasUnit: boolean
-  }): string {
-    if (options.isSelected) return 'border-amber-400 ring-1 ring-amber-400'
-
-    const borderClass = options.isInAttackRange
-      ? 'border-rose-400'
-      : 'border-neutral-600'
-
-    const bgClass = options.isValidAttack
-      ? 'bg-rose-400/10 hover:bg-rose-400/30'
-      : options.isValidMove || options.hasUnit
-        ? 'hover:bg-neutral-700'
-        : ''
-
-    return `${borderClass} ${bgClass}`
+  function getTileState(pos: string, unit?: Unit): TileState {
+    if (unit && unit.id === selectedUnit?.id) return 'selected'
+    if (validMoveKeys.has(pos)) return 'move'
+    if (validAttackKeys.has(pos)) return 'attack'
+    return 'idle'
   }
 </script>
 
@@ -76,38 +61,13 @@
   {#each BOARD_TILES as tile}
     {@const pos = toCoordinateKey(tile.x, tile.y)}
     {@const unit = unitByPos.get(pos)}
-    {@const isSelected = Boolean(unit && unit.id === selectedUnit?.id)}
-    {@const isValidMove = validMoveKeys.has(pos)}
-    {@const isInAttackRange = attackRangeKeys.has(pos)}
-    {@const isValidAttack = validAttackKeys.has(pos)}
 
-    <div
-      class="w-30 h-40 border rounded-md transition-colors ease-out duration-150 {getTileClasses(
-        {
-          isSelected,
-          isValidMove,
-          isInAttackRange,
-          isValidAttack,
-          hasUnit: Boolean(unit),
-        }
-      )}"
-    >
-      {#if unit}
-        <Card {unit} onclick={() => onUnitClick(unit)} />
-      {:else}
-        <button
-          type="button"
-          onclick={() => onEmptyTileClick(tile)}
-          aria-label="Tile {tile.x}, {tile.y}"
-          class="w-full h-full flex items-center justify-center {isValidMove
-            ? 'cursor-pointer'
-            : ''}"
-        >
-          {#if isValidMove}
-            <span class="size-2 rounded-full bg-neutral-400/50"></span>
-          {/if}
-        </button>
-      {/if}
-    </div>
+    <Tile
+      {tile}
+      {unit}
+      state={getTileState(pos, unit)}
+      isInAttackRange={attackRangeKeys.has(pos)}
+      onclick={unit ? () => onUnitClick(unit) : () => onEmptyTileClick(tile)}
+    />
   {/each}
 </section>
