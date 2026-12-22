@@ -21,7 +21,14 @@
     selectedUnitId = null
   }
 
+  function handleReset() {
+    game = createInitialGameState()
+    selectedUnitId = null
+  }
+
   function handleUnitClick(unit: Unit) {
+    if (game.winner) return
+
     if (unit.owner === game.currentPlayer) {
       selectedUnitId = selectedUnitId === unit.id ? null : unit.id
       return
@@ -42,23 +49,38 @@
 </script>
 
 <main
-  class="h-screen bg-neutral-800 text-neutral-100 flex items-center justify-evenly gap-4"
+  class="h-screen bg-neutral-800 text-neutral-100 grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-4"
 >
-  <aside>
-    <h2
-      class="text-center mb-4 {game.currentPlayer === 'p1'
-        ? 'text-sky-400'
-        : 'text-violet-400'}"
-    >
-      Turn: {game.currentPlayer}
-    </h2>
-    <button
-      class="px-4 py-2 rounded-md bg-mauve-600 hover:bg-mauve-500 cursor-pointer"
-      onclick={handleEndTurn}
-      type="button"
-    >
-      End Turn
-    </button>
+  <aside class="flex flex-col items-center gap-4">
+    {#if game.winner}
+      <h2
+        class="text-lg font-semibold uppercase {game.winner === 'p1'
+          ? 'text-sky-400'
+          : 'text-violet-400'}"
+      >
+        {game.winner} wins!
+      </h2>
+      <button
+        type="button"
+        onclick={handleReset}
+        class="px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-700 cursor-pointer"
+      >
+        Play Again
+      </button>
+    {:else}
+      <h2
+        class={game.currentPlayer === 'p1' ? 'text-sky-400' : 'text-violet-400'}
+      >
+        Turn: {game.currentPlayer}
+      </h2>
+      <button
+        type="button"
+        onclick={handleEndTurn}
+        class="px-4 py-2 rounded-md bg-mauve-600 hover:bg-mauve-500 cursor-pointer"
+      >
+        End Turn
+      </button>
+    {/if}
   </aside>
 
   <GameBoard

@@ -57,7 +57,7 @@ function createInitialUnits(): Unit[] {
 }
 
 export function createInitialGameState(): GameState {
-  return { currentPlayer: 'p1', units: createInitialUnits() }
+  return { currentPlayer: 'p1', units: createInitialUnits(), winner: null }
 }
 
 export function toCoordinateKey(x: number, y: number): string {
@@ -94,10 +94,7 @@ function getUnitById(unitId: string, units: readonly Unit[]): Unit | undefined {
   return units.find((unit) => unit.id === unitId)
 }
 
-export function getValidMoves(
-  unit: Pick<Unit, 'x' | 'y' | 'hasMoved' | 'hasAttacked'>,
-  units: readonly Unit[]
-): Position[] {
+export function getValidMoves(unit: Unit, units: readonly Unit[]): Position[] {
   if (unit.hasMoved || unit.hasAttacked) return []
 
   const moves: Position[] = []
@@ -117,6 +114,8 @@ export function moveUnit(
   unitId: string,
   target: Position
 ): boolean {
+  if (state.winner) return false
+
   const unit = getUnitById(unitId, state.units)
   if (!unit || unit.owner !== state.currentPlayer) return false
 
@@ -169,6 +168,8 @@ export function attackUnit(
   attackerId: string,
   targetId: string
 ): boolean {
+  if (state.winner) return false
+
   const attacker = getUnitById(attackerId, state.units)
   const target = getUnitById(targetId, state.units)
   if (!attacker || !target) return false
@@ -186,9 +187,19 @@ export function attackUnit(
 
   if (target.currentHp <= 0) {
     state.units = state.units.filter((unit) => unit.id !== target.id)
+    state.winner = getWinner(state.units)
   }
 
   return true
+}
+
+function getWinner(units: readonly Unit[]): PlayerId | null {
+  const hasP1 = units.some((unit) => unit.owner === 'p1')
+  const hasP2 = units.some((unit) => unit.owner === 'p2')
+
+  if (!hasP1) return 'p2'
+  if (!hasP2) return 'p1'
+  return null
 }
 
 function getNextPlayer(current: PlayerId): PlayerId {

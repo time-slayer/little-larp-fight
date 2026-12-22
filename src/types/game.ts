@@ -19,4 +19,5 @@ export interface Offset {
 export interface GameState {
   units: Unit[]
   currentPlayer: PlayerId
+  winner: PlayerId | null
 }
