@@ -48,10 +48,9 @@ function spawnUnit(
 
 function createInitialUnits(): Unit[] {
   return [
-    spawnUnit('knight', 'p2', 1, 1),
-    spawnUnit('golem', 'p2', 2, 0),
-    spawnUnit('knight', 'p1', 1, 5),
-    spawnUnit('golem', 'p1', 2, 4),
+    spawnUnit('knight', 'p2', 1, 2),
+    spawnUnit('golem', 'p2', 2, 2),
+    spawnUnit('knight', 'p1', 1, 3),
     spawnUnit('twin', 'p1', 2, 5),
   ]
 }
