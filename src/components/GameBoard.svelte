@@ -6,7 +6,7 @@
     getValidAttacks,
     getValidMoves,
     indexUnitsByPosition,
-    toCoordinateKey,
+    toPositionKey,
     toPositionKeySet,
   } from '../lib/game'
   import type { Position, Unit } from '../types'
@@ -59,7 +59,7 @@
   style="grid-template-columns: repeat({BOARD_CONFIG.columns}, minmax(0, 1fr));"
 >
   {#each BOARD_TILES as tile}
-    {@const pos = toCoordinateKey(tile.x, tile.y)}
+    {@const pos = toPositionKey(tile)}
     {@const unit = unitByPos.get(pos)}
 
     <Tile

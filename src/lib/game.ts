@@ -25,21 +25,15 @@ function createBoardTiles(): readonly Position[] {
 
 export const BOARD_TILES = createBoardTiles()
 
-function spawnUnit(
-  cardId: CardId,
-  owner: PlayerId,
-  x: number,
-  y: number
-): Unit {
+function spawnUnit(cardId: CardId, owner: PlayerId, pos: Position): Unit {
   const card = MOCK_CARDS[cardId]
 
   return {
-    id: `${owner}-${cardId}-${x}-${y}`,
+    id: crypto.randomUUID(),
     cardId,
     card,
     owner,
-    x,
-    y,
+    pos: { x: pos.x, y: pos.y },
     currentHp: card.hp,
     hasMoved: false,
     hasAttacked: false,
@@ -48,10 +42,10 @@ function spawnUnit(
 
 function createInitialUnits(): Unit[] {
   return [
-    spawnUnit('knight', 'p2', 1, 2),
-    spawnUnit('golem', 'p2', 2, 2),
-    spawnUnit('knight', 'p1', 1, 3),
-    spawnUnit('twin', 'p1', 2, 5),
+    spawnUnit('knight', 'p2', { x: 1, y: 2 }),
+    spawnUnit('golem', 'p2', { x: 2, y: 2 }),
+    spawnUnit('knight', 'p1', { x: 1, y: 3 }),
+    spawnUnit('twin', 'p1', { x: 2, y: 5 }),
   ]
 }
 
@@ -59,14 +53,14 @@ export function createInitialGameState(): GameState {
   return { currentPlayer: 'p1', units: createInitialUnits(), winner: null }
 }
 
-export function toCoordinateKey(x: number, y: number): string {
-  return `${x},${y}`
+export function toPositionKey(pos: Position): string {
+  return `${pos.x},${pos.y}`
 }
 
 export function indexUnitsByPosition(
   units: readonly Unit[]
 ): Map<string, Unit> {
-  return new Map(units.map((unit) => [toCoordinateKey(unit.x, unit.y), unit]))
+  return new Map(units.map((unit) => [toPositionKey(unit.pos), unit]))
 }
 
 const MOVE_OFFSETS: readonly Offset[] = [
@@ -76,17 +70,21 @@ const MOVE_OFFSETS: readonly Offset[] = [
   { dx: 1, dy: 0 },
 ]
 
-function isInsideBoard(coord: Position): boolean {
+function isSamePosition(a: Position, b: Position): boolean {
+  return a.x === b.x && a.y === b.y
+}
+
+function isInsideBoard(pos: Position): boolean {
   return (
-    coord.x >= 0 &&
-    coord.x < BOARD_CONFIG.columns &&
-    coord.y >= 0 &&
-    coord.y < BOARD_CONFIG.rows
+    pos.x >= 0 &&
+    pos.x < BOARD_CONFIG.columns &&
+    pos.y >= 0 &&
+    pos.y < BOARD_CONFIG.rows
   )
 }
 
-function getUnitAt(coord: Position, units: readonly Unit[]): Unit | undefined {
-  return units.find((unit) => unit.x === coord.x && unit.y === coord.y)
+function getUnitAt(pos: Position, units: readonly Unit[]): Unit | undefined {
+  return units.find((unit) => isSamePosition(unit.pos, pos))
 }
 
 function getUnitById(unitId: string, units: readonly Unit[]): Unit | undefined {
@@ -99,7 +97,7 @@ export function getValidMoves(unit: Unit, units: readonly Unit[]): Position[] {
   const moves: Position[] = []
 
   for (const { dx, dy } of MOVE_OFFSETS) {
-    const target: Position = { x: unit.x + dx, y: unit.y + dy }
+    const target: Position = { x: unit.pos.x + dx, y: unit.pos.y + dy }
     if (isInsideBoard(target) && !getUnitAt(target, units)) {
       moves.push(target)
     }
@@ -119,13 +117,10 @@ export function moveUnit(
   if (!unit || unit.owner !== state.currentPlayer) return false
 
   const validMoves = getValidMoves(unit, state.units)
-  const isValid = validMoves.some(
-    (move) => move.x === target.x && move.y === target.y
-  )
+  const isValid = validMoves.some((move) => isSamePosition(move, target))
   if (!isValid) return false
 
-  unit.x = target.x
-  unit.y = target.y
+  unit.pos = { x: target.x, y: target.y }
   unit.hasMoved = true
   return true
 }
@@ -135,7 +130,10 @@ export function getAttackRange(unit: Unit): Position[] {
   const tiles: Position[] = []
 
   for (const { dx, dy } of unit.card.attackPattern) {
-    const target: Position = { x: unit.x + dx * dir, y: unit.y + dy * dir }
+    const target: Position = {
+      x: unit.pos.x + dx * dir,
+      y: unit.pos.y + dy * dir,
+    }
     if (isInsideBoard(target)) {
       tiles.push(target)
     }
@@ -176,9 +174,7 @@ export function attackUnit(
   if (attacker.owner === target.owner) return false
 
   const validAttacks = getValidAttacks(attacker, state.units)
-  const isValid = validAttacks.some(
-    (pos) => pos.x === target.x && pos.y === target.y
-  )
+  const isValid = validAttacks.some((pos) => isSamePosition(pos, target.pos))
   if (!isValid) return false
 
   target.currentHp -= attacker.card.atk
@@ -219,5 +215,17 @@ export function endTurn(state: GameState): void {
 export function toPositionKeySet(
   positions: readonly Position[]
 ): ReadonlySet<string> {
-  return new Set<string>(positions.map((pos) => toCoordinateKey(pos.x, pos.y)))
+  return new Set<string>(positions.map(toPositionKey))
+}
+
+export function placeUnit(
+  state: GameState,
+  cardId: CardId,
+  owner: PlayerId,
+  pos: Position
+): boolean {
+  if (!isInsideBoard(pos) || getUnitAt(pos, state.units)) return false
+
+  state.units.push(spawnUnit(cardId, owner, pos))
+  return true
 }

@@ -1,4 +1,4 @@
-import type { Offset } from './game'
+import type { Offset, Position } from './game'
 import type { PlayerId } from './player'
 
 export type BaseCard = Readonly<{
@@ -12,7 +12,7 @@ export type BaseCard = Readonly<{
   ability?: Ability
 }>
 
-export type CardRole = 'WARRIOR' | 'RANGER' | 'TANK'
+export type CardRole = 'warrior' | 'ranger' | 'tank'
 
 export interface Ability {
   id: string
@@ -33,8 +33,7 @@ export interface Unit {
   readonly cardId: string
   readonly card: BaseCard
   readonly owner: PlayerId
-  x: number
-  y: number
+  pos: Position
   currentHp: number
   hasMoved: boolean
   hasAttacked: boolean
