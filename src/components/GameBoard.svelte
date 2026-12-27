@@ -2,72 +2,50 @@
   import {
     BOARD_CONFIG,
     BOARD_TILES,
-    getAttackRange,
-    getValidAttacks,
-    getValidMoves,
     indexUnitsByPosition,
     toPositionKey,
-    toPositionKeySet,
   } from '../lib/game'
   import type { Position, Unit } from '../types'
   import Tile, { type TileState } from './Tile.svelte'
 
-  const EMPTY_KEY_SET: ReadonlySet<string> = new Set()
+  interface Props {
+    units: Unit[]
+    disabled?: boolean
+    getTileState: (pos: string, unit?: Unit) => TileState
+    attackRangeKeys: ReadonlySet<string>
+    onUnitClick: (unit: Unit) => void
+    onEmptyTileClick: (tile: Position) => void
+  }
 
   const {
     units,
-    selectedUnit,
+    disabled = false,
+    getTileState,
+    attackRangeKeys,
     onUnitClick,
     onEmptyTileClick,
-  }: {
-    units: Unit[]
-    selectedUnit: Unit | null
-    onUnitClick: (unit: Unit) => void
-    onEmptyTileClick: (tile: Position) => void
-  } = $props()
+  }: Props = $props()
 
   const unitByPos = $derived(indexUnitsByPosition(units))
-
-  const validMoveKeys = $derived(
-    selectedUnit
-      ? toPositionKeySet(getValidMoves(selectedUnit, units))
-      : EMPTY_KEY_SET
-  )
-
-  const attackRangeKeys = $derived(
-    selectedUnit
-      ? toPositionKeySet(getAttackRange(selectedUnit))
-      : EMPTY_KEY_SET
-  )
-
-  const validAttackKeys = $derived(
-    selectedUnit
-      ? toPositionKeySet(getValidAttacks(selectedUnit, units))
-      : EMPTY_KEY_SET
-  )
-
-  function getTileState(pos: string, unit?: Unit): TileState {
-    if (unit && unit.id === selectedUnit?.id) return 'selected'
-    if (validMoveKeys.has(pos)) return 'move'
-    if (validAttackKeys.has(pos)) return 'attack'
-    return 'idle'
-  }
 </script>
 
-<section
-  class="p-4 grid gap-2 max-h-full overflow-y-auto"
-  style="grid-template-columns: repeat({BOARD_CONFIG.columns}, minmax(0, 1fr));"
->
-  {#each BOARD_TILES as tile}
-    {@const pos = toPositionKey(tile)}
-    {@const unit = unitByPos.get(pos)}
+<section class="p-4 max-h-full overflow-y-auto">
+  <div
+    inert={disabled}
+    class="grid gap-2"
+    style="grid-template-columns: repeat({BOARD_CONFIG.columns}, minmax(0, 1fr));"
+  >
+    {#each BOARD_TILES as tile}
+      {@const pos = toPositionKey(tile)}
+      {@const unit = unitByPos.get(pos)}
 
-    <Tile
-      {tile}
-      {unit}
-      state={getTileState(pos, unit)}
-      isInAttackRange={attackRangeKeys.has(pos)}
-      onclick={unit ? () => onUnitClick(unit) : () => onEmptyTileClick(tile)}
-    />
-  {/each}
+      <Tile
+        {tile}
+        {unit}
+        state={getTileState(pos, unit)}
+        isInAttackRange={attackRangeKeys.has(pos)}
+        onclick={unit ? () => onUnitClick(unit) : () => onEmptyTileClick(tile)}
+      />
+    {/each}
+  </div>
 </section>

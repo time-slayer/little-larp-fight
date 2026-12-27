@@ -4,13 +4,17 @@
   import SandboxControls, {
     type SandboxTool,
   } from './components/SandboxControls.svelte'
+  import type { TileState } from './components/Tile.svelte'
   import type { CardId } from './lib/cards'
   import {
     attackUnit,
     createInitialGameState,
     endTurn,
+    getAttackRange,
     getValidAttacks,
+    getValidMoves,
     moveUnit,
+    toPositionKeySet,
   } from './lib/game'
   import type { PlayerId, Position, Unit } from './types'
 
@@ -23,7 +27,7 @@
   let previewCardId = $state<CardId>('knight')
   let previewCardOwner = $state<PlayerId>('p1')
 
-  let selectedUnit = $derived(
+  const selectedUnit = $derived(
     game.units.find((u) => u.id === selectedUnitId) ?? null
   )
 
@@ -35,6 +39,44 @@
   function handleReset() {
     game = createInitialGameState()
     selectedUnitId = null
+  }
+
+  function handleStartGame() {
+    mode = 'play'
+  }
+
+  function handleOpenSandbox() {
+    mode = 'setup'
+  }
+
+  function handleSelectTool(tool: SandboxTool) {
+    sandboxTool = tool
+  }
+
+  // --- Play mode ---
+  const EMPTY_KEY_SET: ReadonlySet<string> = new Set()
+  const validMoveKeys = $derived(
+    selectedUnit
+      ? toPositionKeySet(getValidMoves(selectedUnit, game.units))
+      : EMPTY_KEY_SET
+  )
+  const attackRangeKeys = $derived(
+    selectedUnit
+      ? toPositionKeySet(getAttackRange(selectedUnit))
+      : EMPTY_KEY_SET
+  )
+  const validAttackKeys = $derived(
+    selectedUnit
+      ? toPositionKeySet(getValidAttacks(selectedUnit, game.units))
+      : EMPTY_KEY_SET
+  )
+  function getTileState(pos: string, unit?: Unit): TileState {
+    if (mode === 'play') {
+      if (unit && unit.id === selectedUnit?.id) return 'selected'
+      if (validMoveKeys.has(pos)) return 'move'
+      if (validAttackKeys.has(pos)) return 'attack'
+    }
+    return 'idle'
   }
 
   function handleUnitClick(unit: Unit) {
@@ -56,18 +98,6 @@
         selectedUnitId = null
       }
     }
-  }
-
-  function handleStartGame() {
-    mode = 'play'
-  }
-
-  function handleOpenSandbox() {
-    mode = 'setup'
-  }
-
-  function handleSelectTool(tool: SandboxTool) {
-    sandboxTool = tool
   }
 </script>
 
@@ -136,7 +166,9 @@
 
   <GameBoard
     units={game.units}
-    {selectedUnit}
+    disabled={mode === 'menu'}
+    {getTileState}
+    attackRangeKeys={mode === 'play' ? attackRangeKeys : EMPTY_KEY_SET}
     onUnitClick={handleUnitClick}
     onEmptyTileClick={handleEmptyTileClick}
   />
