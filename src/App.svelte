@@ -1,5 +1,10 @@
 <script lang="ts">
+  import CardPreview from './components/CardPreview.svelte'
   import GameBoard from './components/GameBoard.svelte'
+  import SandboxControls, {
+    type SandboxTool,
+  } from './components/SandboxControls.svelte'
+  import type { CardId } from './lib/cards'
   import {
     attackUnit,
     createInitialGameState,
@@ -7,10 +12,16 @@
     getValidAttacks,
     moveUnit,
   } from './lib/game'
-  import type { GameState, Position, Unit } from './types'
+  import type { PlayerId, Position, Unit } from './types'
 
-  let game: GameState = $state(createInitialGameState())
+  let mode = $state<'menu' | 'play' | 'setup'>('menu')
+  let game = $state(createInitialGameState())
   let selectedUnitId = $state<string | null>(null)
+
+  // Sandbox
+  let sandboxTool = $state<SandboxTool>('place')
+  let previewCardId = $state<CardId>('knight')
+  let previewCardOwner = $state<PlayerId>('p1')
 
   let selectedUnit = $derived(
     game.units.find((u) => u.id === selectedUnitId) ?? null
@@ -46,40 +57,80 @@
       }
     }
   }
+
+  function handleStartGame() {
+    mode = 'play'
+  }
+
+  function handleOpenSandbox() {
+    mode = 'setup'
+  }
+
+  function handleSelectTool(tool: SandboxTool) {
+    sandboxTool = tool
+  }
 </script>
 
 <main
   class="h-screen bg-neutral-800 text-neutral-100 grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-4"
 >
-  <aside class="flex flex-col items-center gap-4">
-    {#if game.winner}
-      <h2
-        class="text-lg font-semibold uppercase {game.winner === 'p1'
-          ? 'text-sky-400'
-          : 'text-violet-400'}"
-      >
-        {game.winner} wins!
-      </h2>
-      <button
-        type="button"
-        onclick={handleReset}
-        class="px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-700 cursor-pointer"
-      >
-        Play Again
-      </button>
-    {:else}
-      <h2
-        class={game.currentPlayer === 'p1' ? 'text-sky-400' : 'text-violet-400'}
-      >
-        Turn: {game.currentPlayer}
-      </h2>
-      <button
-        type="button"
-        onclick={handleEndTurn}
-        class="px-4 py-2 rounded-md bg-mauve-600 hover:bg-mauve-500 cursor-pointer"
-      >
-        End Turn
-      </button>
+  <aside class="w-44 flex flex-col items-center gap-4">
+    {#if mode === 'menu'}
+      <h1 class="uppercase tracking-wider">Little Larp Fight</h1>
+      <div class="w-full flex flex-col gap-4">
+        <button
+          type="button"
+          onclick={handleStartGame}
+          class="px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-700 cursor-pointer"
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onclick={handleOpenSandbox}
+          class="px-4 py-2 rounded-md border border-neutral-600 hover:bg-neutral-700 cursor-pointer"
+        >
+          Edit
+        </button>
+      </div>
+    {:else if mode === 'play'}
+      {#if game.winner}
+        <h2
+          class="text-lg font-semibold uppercase {game.winner === 'p1'
+            ? 'text-sky-400'
+            : 'text-violet-400'}"
+        >
+          {game.winner} wins!
+        </h2>
+        <button
+          type="button"
+          onclick={handleReset}
+          class="px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-700 cursor-pointer"
+        >
+          Play Again
+        </button>
+      {:else}
+        <h2
+          class={game.currentPlayer === 'p1'
+            ? 'text-sky-400'
+            : 'text-violet-400'}
+        >
+          Turn: {game.currentPlayer}
+        </h2>
+        <button
+          type="button"
+          onclick={handleEndTurn}
+          class="px-4 py-2 rounded-md bg-mauve-600 hover:bg-mauve-500 cursor-pointer"
+        >
+          End Turn
+        </button>
+      {/if}
+    {:else if mode === 'setup'}
+      <SandboxControls
+        activeTool={sandboxTool}
+        onSelectTool={handleSelectTool}
+        onPlay={handleStartGame}
+      />
     {/if}
   </aside>
 
@@ -90,6 +141,13 @@
     onEmptyTileClick={handleEmptyTileClick}
   />
 
-  <!-- TODO: reserved for future selected card inspector -->
-  <aside></aside>
+  <aside>
+    {#if mode === 'setup'}
+      <CardPreview
+        cardId={previewCardId}
+        owner={previewCardOwner}
+        onSelectOwner={(owner) => (previewCardOwner = owner)}
+      />
+    {/if}
+  </aside>
 </main>
