@@ -146,6 +146,7 @@
       <CardPreview
         cardId={previewCardId}
         owner={previewCardOwner}
+        onSelectCard={(cardId) => (previewCardId = cardId)}
         onSelectOwner={(owner) => (previewCardOwner = owner)}
       />
     {/if}

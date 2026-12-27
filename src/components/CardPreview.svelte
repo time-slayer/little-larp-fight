@@ -1,14 +1,17 @@
 <script lang="ts">
-  import { CARD_IDS, type CardId } from '../lib/cards'
+  import { CARD_IDS, MOCK_CARDS, type CardId } from '../lib/cards'
   import type { PlayerId } from '../types'
 
   interface Props {
     cardId: CardId
     owner: PlayerId
+    onSelectCard: (cardId: CardId) => void
     onSelectOwner: (owner: PlayerId) => void
   }
 
-  const { cardId, owner, onSelectOwner }: Props = $props()
+  const { cardId, owner, onSelectCard, onSelectOwner }: Props = $props()
+
+  const card = $derived(MOCK_CARDS[cardId])
 </script>
 
 <div class="w-44 p-4 border border-neutral-600 rounded-md flex flex-col gap-3">
@@ -34,7 +37,25 @@
       p2
     </button>
   </div>
-  {#each CARD_IDS as id}
-    <div></div>
-  {/each}
+  <select
+    value={cardId}
+    onchange={(e) => onSelectCard(e.currentTarget.value as CardId)}
+    class="text-center cursor-pointer"
+  >
+    {#each CARD_IDS as id}
+      <option value={id}>
+        {MOCK_CARDS[id].name}
+      </option>
+    {/each}
+  </select>
+
+  <div class="text-sm mt-2 flex justify-between">
+    <span>{card.role}</span>
+    <span> LVL {card.lvl}</span>
+  </div>
+
+  <div class="flex justify-between">
+    <span>ATK {card.atk}</span>
+    <span>HP {card.hp}</span>
+  </div>
 </div>
