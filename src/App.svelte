@@ -16,6 +16,7 @@
     moveUnit,
     placeUnit,
     removeUnit,
+    teleportUnit,
     toPositionKeySet,
   } from './lib/game'
   import type { PlayerId, Position, Unit } from './types'
@@ -108,6 +109,10 @@
   function getSetupTileState(unit?: Unit): TileState {
     if (sandboxTool === 'place') return 'place'
     if (sandboxTool === 'remove') return unit ? 'remove' : 'idle'
+    if (sandboxTool === 'move') {
+      if (unit && unit.id === selectedUnit?.id) return 'selected'
+      return !unit && selectedUnit ? 'place' : 'idle'
+    }
     return 'idle'
   }
 
@@ -116,12 +121,26 @@
       placeUnit(game, previewCardId, previewCardOwner, unit.pos)
     } else if (sandboxTool === 'remove') {
       removeUnit(game, unit.id)
+    } else if (sandboxTool === 'move') {
+      if (!selectedUnit) {
+        selectedUnitId = unit.id
+      } else if (selectedUnit.id === unit.id) {
+        selectedUnitId = null
+      } else {
+        teleportUnit(game, selectedUnit.id, unit.pos)
+        selectedUnitId = null
+      }
     }
   }
 
   function handleSetupEmptyTileClick(tile: Position) {
     if (sandboxTool === 'place') {
       placeUnit(game, previewCardId, previewCardOwner, tile)
+    } else if (sandboxTool === 'move') {
+      if (selectedUnit) {
+        teleportUnit(game, selectedUnit.id, tile)
+        selectedUnitId = null
+      }
     }
   }
 

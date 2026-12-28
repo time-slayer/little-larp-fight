@@ -231,10 +231,31 @@ export function placeUnit(
     if (existing.cardId === cardId && existing.owner === owner) return false
     removeUnit(state, existing.id)
   }
+
   state.units.push(spawnUnit(cardId, owner, pos))
   return true
 }
 
 export function removeUnit(state: GameState, unitId: string): void {
   state.units = state.units.filter((unit) => unit.id !== unitId)
+}
+
+export function teleportUnit(
+  state: GameState,
+  unitId: string,
+  target: Position
+): boolean {
+  if (!isInsideBoard(target)) return false
+
+  const unit = getUnitById(unitId, state.units)
+  if (!unit) return false
+
+  const occupant = getUnitAt(target, state.units)
+  if (occupant) {
+    if (occupant.id === unit.id) return false
+    occupant.pos = { x: unit.pos.x, y: unit.pos.y }
+  }
+
+  unit.pos = { x: target.x, y: target.y }
+  return true
 }
