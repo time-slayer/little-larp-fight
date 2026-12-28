@@ -181,7 +181,7 @@ export function attackUnit(
   attacker.hasAttacked = true
 
   if (target.currentHp <= 0) {
-    state.units = state.units.filter((unit) => unit.id !== target.id)
+    removeUnit(state, target.id)
     state.winner = getWinner(state.units)
   }
 
@@ -228,4 +228,8 @@ export function placeUnit(
 
   state.units.push(spawnUnit(cardId, owner, pos))
   return true
+}
+
+export function removeUnit(state: GameState, unitId: string): void {
+  state.units = state.units.filter((unit) => unit.id !== unitId)
 }

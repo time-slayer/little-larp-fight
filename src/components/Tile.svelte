@@ -1,5 +1,6 @@
 <script module lang="ts">
-  export type TileState = 'idle' | 'selected' | 'move' | 'attack'
+  export type TileState =
+    'idle' | 'selected' | 'move' | 'attack' | 'place' | 'remove'
 </script>
 
 <script lang="ts">
@@ -16,19 +17,21 @@
 
   const { tile, unit, state, isInAttackRange, onclick }: Props = $props()
 
+  const isClickableEmpty = $derived(state === 'move' || state === 'place')
+
   const tileClasses = $derived.by(() => {
     if (state === 'selected') return 'border-amber-400 ring-1 ring-amber-400'
 
     const borderClass = isInAttackRange
       ? 'border-rose-400'
-      : 'border-neutral-600'
+      : state === 'remove'
+        ? 'border-neutral-600 hover:border-rose-400'
+        : 'border-neutral-600'
 
-    const bgClass =
-      state === 'attack'
-        ? 'bg-rose-400/10 hover:bg-rose-400/30'
-        : state === 'move' || unit
-          ? 'hover:bg-neutral-700'
-          : ''
+    let bgClass = ''
+    if (state === 'attack') bgClass = 'bg-rose-400/10 hover:bg-rose-400/30'
+    else if (state === 'remove') bgClass = 'hover:bg-rose-400/20'
+    else if (isClickableEmpty || unit) bgClass = 'hover:bg-neutral-700'
 
     return `${borderClass} ${bgClass}`
   })
@@ -44,8 +47,7 @@
       type="button"
       {onclick}
       aria-label="Tile {tile.x}, {tile.y}"
-      class="group w-full h-full flex items-center justify-center {state ===
-      'move'
+      class="group w-full h-full flex items-center justify-center {isClickableEmpty
         ? 'cursor-pointer'
         : ''}"
     >

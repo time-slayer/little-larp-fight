@@ -14,6 +14,8 @@
     getValidAttacks,
     getValidMoves,
     moveUnit,
+    placeUnit,
+    removeUnit,
     toPositionKeySet,
   } from './lib/game'
   import type { PlayerId, Position, Unit } from './types'
@@ -70,16 +72,15 @@
       ? toPositionKeySet(getValidAttacks(selectedUnit, game.units))
       : EMPTY_KEY_SET
   )
-  function getTileState(pos: string, unit?: Unit): TileState {
-    if (mode === 'play') {
-      if (unit && unit.id === selectedUnit?.id) return 'selected'
-      if (validMoveKeys.has(pos)) return 'move'
-      if (validAttackKeys.has(pos)) return 'attack'
-    }
+
+  function getPlayTileState(pos: string, unit?: Unit): TileState {
+    if (unit && unit.id === selectedUnit?.id) return 'selected'
+    if (validMoveKeys.has(pos)) return 'move'
+    if (validAttackKeys.has(pos)) return 'attack'
     return 'idle'
   }
 
-  function handleUnitClick(unit: Unit) {
+  function handlePlayUnitClick(unit: Unit) {
     if (game.winner) return
 
     if (unit.owner === game.currentPlayer) {
@@ -92,11 +93,59 @@
     }
   }
 
-  function handleEmptyTileClick(tile: Position) {
+  function handlePlayEmptyTileClick(tile: Position) {
     if (selectedUnit && moveUnit(game, selectedUnit.id, tile)) {
       if (getValidAttacks(selectedUnit, game.units).length === 0) {
         selectedUnitId = null
       }
+    }
+  }
+
+  // --- Sandbox mode ---
+  function getSetupTileState(unit?: Unit): TileState {
+    if (sandboxTool === 'place') return unit ? 'idle' : 'place'
+    if (sandboxTool === 'remove') return unit ? 'remove' : 'idle'
+    return 'idle'
+  }
+
+  function handleSetupUnitClick(unit: Unit) {
+    if (sandboxTool === 'remove') {
+      removeUnit(game, unit.id)
+    }
+  }
+
+  function handleSetupEmptyTileClick(tile: Position) {
+    if (sandboxTool === 'place') {
+      placeUnit(game, previewCardId, previewCardOwner, tile)
+    }
+  }
+
+  // --- Handlers ---
+  function getTileState(pos: string, unit?: Unit): TileState {
+    if (mode === 'play') return getPlayTileState(pos, unit)
+    if (mode === 'setup') return getSetupTileState(unit)
+    return 'idle'
+  }
+
+  function handleUnitClick(unit: Unit) {
+    if (mode === 'play') {
+      handlePlayUnitClick(unit)
+      return
+    }
+    if (mode === 'setup') {
+      handleSetupUnitClick(unit)
+      return
+    }
+  }
+
+  function handleEmptyTileClick(tile: Position) {
+    if (mode === 'play') {
+      handlePlayEmptyTileClick(tile)
+      return
+    }
+    if (mode === 'setup') {
+      handleSetupEmptyTileClick(tile)
+      return
     }
   }
 </script>
