@@ -106,13 +106,15 @@
 
   // --- Sandbox mode ---
   function getSetupTileState(unit?: Unit): TileState {
-    if (sandboxTool === 'place') return unit ? 'idle' : 'place'
+    if (sandboxTool === 'place') return 'place'
     if (sandboxTool === 'remove') return unit ? 'remove' : 'idle'
     return 'idle'
   }
 
   function handleSetupUnitClick(unit: Unit) {
-    if (sandboxTool === 'remove') {
+    if (sandboxTool === 'place') {
+      placeUnit(game, previewCardId, previewCardOwner, unit.pos)
+    } else if (sandboxTool === 'remove') {
       removeUnit(game, unit.id)
     }
   }

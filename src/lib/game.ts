@@ -224,8 +224,13 @@ export function placeUnit(
   owner: PlayerId,
   pos: Position
 ): boolean {
-  if (!isInsideBoard(pos) || getUnitAt(pos, state.units)) return false
+  if (!isInsideBoard(pos)) return false
 
+  const existing = getUnitAt(pos, state.units)
+  if (existing) {
+    if (existing.cardId === cardId && existing.owner === owner) return false
+    removeUnit(state, existing.id)
+  }
   state.units.push(spawnUnit(cardId, owner, pos))
   return true
 }
