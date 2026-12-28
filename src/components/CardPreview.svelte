@@ -51,7 +51,7 @@
 
   <div class="text-sm mt-2 flex justify-between">
     <span>{card.role}</span>
-    <span> LVL {card.lvl}</span>
+    <span>LVL {card.lvl}</span>
   </div>
 
   <div class="flex justify-between">

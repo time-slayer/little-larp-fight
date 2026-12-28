@@ -45,14 +45,17 @@
 
   function handleStartGame() {
     mode = 'play'
+    selectedUnitId = null
   }
 
   function handleOpenSandbox() {
     mode = 'setup'
+    selectedUnitId = null
   }
 
   function handleSelectTool(tool: SandboxTool) {
     sandboxTool = tool
+    selectedUnitId = null
   }
 
   // --- Play mode ---
@@ -128,25 +131,13 @@
   }
 
   function handleUnitClick(unit: Unit) {
-    if (mode === 'play') {
-      handlePlayUnitClick(unit)
-      return
-    }
-    if (mode === 'setup') {
-      handleSetupUnitClick(unit)
-      return
-    }
+    if (mode === 'play') handlePlayUnitClick(unit)
+    else if (mode === 'setup') handleSetupUnitClick(unit)
   }
 
   function handleEmptyTileClick(tile: Position) {
-    if (mode === 'play') {
-      handlePlayEmptyTileClick(tile)
-      return
-    }
-    if (mode === 'setup') {
-      handleSetupEmptyTileClick(tile)
-      return
-    }
+    if (mode === 'play') handlePlayEmptyTileClick(tile)
+    else if (mode === 'setup') handleSetupEmptyTileClick(tile)
   }
 </script>
 
