@@ -38,7 +38,7 @@
 </script>
 
 <div
-  class="w-30 h-40 border rounded-md transition-colors ease-out {tileClasses}"
+  class="w-30 h-40 border rounded-md overflow-hidden transition-colors ease-out {tileClasses}"
 >
   {#if unit}
     <Card {unit} {onclick} />
