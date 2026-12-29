@@ -5,8 +5,9 @@ import type {
   PlayerId,
   Offset,
   GameState,
+  UnitPlacement,
 } from '../types'
-import { MOCK_CARDS, type CardId } from './cards'
+import { MOCK_CARDS } from './cards'
 
 export const BOARD_CONFIG = {
   columns: 4,
@@ -25,7 +26,7 @@ function createBoardTiles(): readonly Position[] {
 
 export const BOARD_TILES = createBoardTiles()
 
-function spawnUnit(cardId: CardId, owner: PlayerId, pos: Position): Unit {
+function spawnUnit({ cardId, owner, pos }: UnitPlacement): Unit {
   const card = MOCK_CARDS[cardId]
 
   return {
@@ -40,17 +41,20 @@ function spawnUnit(cardId: CardId, owner: PlayerId, pos: Position): Unit {
   }
 }
 
-function createInitialUnits(): Unit[] {
-  return [
-    spawnUnit('knight', 'p2', { x: 1, y: 2 }),
-    spawnUnit('golem', 'p2', { x: 2, y: 2 }),
-    spawnUnit('knight', 'p1', { x: 1, y: 3 }),
-    spawnUnit('twin', 'p1', { x: 2, y: 5 }),
-  ]
+export function createGameState(setup: readonly UnitPlacement[]): GameState {
+  return {
+    currentPlayer: 'p1',
+    units: setup.map((placement) => spawnUnit(placement)),
+    winner: null,
+  }
 }
 
-export function createInitialGameState(): GameState {
-  return { currentPlayer: 'p1', units: createInitialUnits(), winner: null }
+export function snapshotSetup(units: readonly Unit[]): UnitPlacement[] {
+  return units.map((unit) => ({
+    cardId: unit.cardId,
+    owner: unit.owner,
+    pos: { x: unit.pos.x, y: unit.pos.y },
+  }))
 }
 
 export function toPositionKey(pos: Position): string {
@@ -188,12 +192,13 @@ export function attackUnit(
   return true
 }
 
-function getWinner(units: readonly Unit[]): PlayerId | null {
-  const hasP1 = units.some((unit) => unit.owner === 'p1')
-  const hasP2 = units.some((unit) => unit.owner === 'p2')
+function hasUnits(owner: PlayerId, units: readonly Unit[]): boolean {
+  return units.some((unit) => unit.owner === owner)
+}
 
-  if (!hasP1) return 'p2'
-  if (!hasP2) return 'p1'
+function getWinner(units: readonly Unit[]): PlayerId | null {
+  if (!hasUnits('p1', units)) return 'p2'
+  if (!hasUnits('p2', units)) return 'p1'
   return null
 }
 
@@ -218,12 +223,8 @@ export function toPositionKeySet(
   return new Set<string>(positions.map(toPositionKey))
 }
 
-export function placeUnit(
-  state: GameState,
-  cardId: CardId,
-  owner: PlayerId,
-  pos: Position
-): boolean {
+export function placeUnit(state: GameState, placement: UnitPlacement): boolean {
+  const { cardId, owner, pos } = placement
   if (!isInsideBoard(pos)) return false
 
   const existing = getUnitAt(pos, state.units)
@@ -232,7 +233,7 @@ export function placeUnit(
     removeUnit(state, existing.id)
   }
 
-  state.units.push(spawnUnit(cardId, owner, pos))
+  state.units.push(spawnUnit(placement))
   return true
 }
 

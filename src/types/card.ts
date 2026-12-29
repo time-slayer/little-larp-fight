@@ -1,3 +1,4 @@
+import type { CardId } from '../lib/cards'
 import type { Offset, Position } from './game'
 import type { PlayerId } from './player'
 
@@ -30,7 +31,7 @@ export interface Ability {
 
 export interface Unit {
   readonly id: string
-  readonly cardId: string
+  readonly cardId: CardId
   readonly card: BaseCard
   readonly owner: PlayerId
   pos: Position

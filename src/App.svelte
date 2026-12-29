@@ -8,7 +8,7 @@
   import type { CardId } from './lib/cards'
   import {
     attackUnit,
-    createInitialGameState,
+    createGameState,
     endTurn,
     getAttackRange,
     getValidAttacks,
@@ -16,13 +16,16 @@
     moveUnit,
     placeUnit,
     removeUnit,
+    snapshotSetup,
     teleportUnit,
     toPositionKeySet,
   } from './lib/game'
-  import type { PlayerId, Position, Unit } from './types'
+  import { loadSetup, saveSetup } from './lib/storage'
+  import type { PlayerId, Position, Unit, UnitPlacement } from './types'
 
   let mode = $state<'menu' | 'play' | 'setup'>('menu')
-  let game = $state(createInitialGameState())
+  let savedSetup: UnitPlacement[] = loadSetup()
+  let game = $state(createGameState(savedSetup))
   let selectedUnitId = $state<string | null>(null)
 
   // Sandbox
@@ -40,11 +43,17 @@
   }
 
   function handleReset() {
-    game = createInitialGameState()
+    game = createGameState(savedSetup)
     selectedUnitId = null
   }
 
   function handleStartGame() {
+    if (mode === 'setup') {
+      savedSetup = snapshotSetup(game.units)
+      saveSetup(savedSetup)
+      game = createGameState(savedSetup)
+    }
+
     mode = 'play'
     selectedUnitId = null
   }
@@ -118,7 +127,11 @@
 
   function handleSetupUnitClick(unit: Unit) {
     if (sandboxTool === 'place') {
-      placeUnit(game, previewCardId, previewCardOwner, unit.pos)
+      placeUnit(game, {
+        cardId: previewCardId,
+        owner: previewCardOwner,
+        pos: unit.pos,
+      })
     } else if (sandboxTool === 'remove') {
       removeUnit(game, unit.id)
     } else if (sandboxTool === 'move') {
@@ -135,7 +148,11 @@
 
   function handleSetupEmptyTileClick(tile: Position) {
     if (sandboxTool === 'place') {
-      placeUnit(game, previewCardId, previewCardOwner, tile)
+      placeUnit(game, {
+        cardId: previewCardId,
+        owner: previewCardOwner,
+        pos: tile,
+      })
     } else if (sandboxTool === 'move') {
       if (selectedUnit) {
         teleportUnit(game, selectedUnit.id, tile)

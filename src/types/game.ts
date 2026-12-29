@@ -1,3 +1,4 @@
+import type { CardId } from '../lib/cards'
 import type { Unit } from './card'
 import type { PlayerId } from './player'
 
@@ -20,4 +21,10 @@ export interface GameState {
   units: Unit[]
   currentPlayer: PlayerId
   winner: PlayerId | null
+}
+
+export interface UnitPlacement {
+  readonly cardId: CardId
+  readonly owner: PlayerId
+  readonly pos: Position
 }
