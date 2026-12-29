@@ -8,6 +8,7 @@
   import type { CardId } from './lib/cards'
   import {
     attackUnit,
+    canStartGame,
     createGameState,
     endTurn,
     getAttackRange,
@@ -33,6 +34,8 @@
   let previewCardId = $state<CardId>('knight')
   let previewCardOwner = $state<PlayerId>('p1')
 
+  const canStart = $derived(canStartGame(game.units))
+
   const selectedUnit = $derived(
     game.units.find((u) => u.id === selectedUnitId) ?? null
   )
@@ -48,6 +51,8 @@
   }
 
   function handleStartGame() {
+    if (!canStart) return
+
     if (mode === 'setup') {
       savedSetup = snapshotSetup(game.units)
       saveSetup(savedSetup)
@@ -188,8 +193,9 @@
       <div class="w-full flex flex-col gap-4">
         <button
           type="button"
+          disabled={!canStart}
           onclick={handleStartGame}
-          class="px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-700 cursor-pointer"
+          class="px-4 py-2 rounded-md bg-emerald-800 enabled:hover:bg-emerald-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           Play
         </button>
@@ -236,6 +242,7 @@
     {:else if mode === 'setup'}
       <SandboxControls
         activeTool={sandboxTool}
+        {canStart}
         onSelectTool={handleSelectTool}
         onPlay={handleStartGame}
       />

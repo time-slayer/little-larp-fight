@@ -49,6 +49,10 @@ export function createGameState(setup: readonly UnitPlacement[]): GameState {
   }
 }
 
+export function canStartGame(units: readonly Unit[]): boolean {
+  return hasUnits('p1', units) && hasUnits('p2', units)
+}
+
 export function snapshotSetup(units: readonly Unit[]): UnitPlacement[] {
   return units.map((unit) => ({
     cardId: unit.cardId,

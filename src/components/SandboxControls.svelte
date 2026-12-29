@@ -5,11 +5,12 @@
 <script lang="ts">
   interface Props {
     activeTool: SandboxTool
+    canStart: boolean
     onSelectTool: (tool: SandboxTool) => void
     onPlay: () => void
   }
 
-  const { activeTool, onSelectTool, onPlay }: Props = $props()
+  const { activeTool, canStart, onSelectTool, onPlay }: Props = $props()
 
   const TOOLS: { id: SandboxTool; label: string }[] = [
     { id: 'place', label: 'Place' },
@@ -33,12 +34,18 @@
     </button>
   {/each}
 </div>
-<div class="w-full flex flex-col">
+<div class="w-full flex flex-col gap-2">
   <button
     type="button"
+    disabled={!canStart}
     onclick={onPlay}
-    class="px-4 py-2 rounded-md bg-emerald-800 hover:bg-emerald-700 cursor-pointer"
+    class="px-4 py-2 rounded-md bg-emerald-800 enabled:hover:bg-emerald-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
   >
     Play
   </button>
+  {#if !canStart}
+    <p class="text-sm text-center text-neutral-400">
+      Need at least 1 unit per player
+    </p>
+  {/if}
 </div>
