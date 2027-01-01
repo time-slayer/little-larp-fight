@@ -53,10 +53,10 @@
   </div>
 
   {#if unit.statuses.length > 0}
-    <div>
+    <div class="flex flex-wrap gap-1.5">
       {#each unit.statuses as status}
         <span
-          class="px-2 py-1 rounded-lg text-xs uppercase tracking-wider bg-amber-400/10 text-amber-300"
+          class="px-2 py-0.5 rounded-lg text-xs uppercase bg-amber-400/10 text-amber-300"
         >
           {STATUS_META[status.type].label} ({status.turnsLeft}t)
         </span>

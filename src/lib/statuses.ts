@@ -9,7 +9,12 @@ export function isStunned(unit: Unit): boolean {
 }
 
 export function applyStatus(unit: Unit, status: StatusEffect): void {
-  unit.statuses.push(status)
+  const existing = unit.statuses.find((s) => s.type === status.type)
+  if (existing) {
+    existing.turnsLeft = Math.max(existing.turnsLeft, status.turnsLeft)
+    return
+  }
+  unit.statuses.push({ ...status })
 }
 
 export function consumeStatus(unit: Unit, statusType: StatusType): boolean {
