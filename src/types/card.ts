@@ -13,7 +13,7 @@ export interface CardDefinition {
   readonly attack: number
   readonly shield?: number
   readonly attackPattern: Offset[]
-  readonly ability?: CardAbility
+  readonly ability: CardAbility
 }
 
 export type StatusType = 'stun'
@@ -48,7 +48,7 @@ export interface Unit {
   pos: Position
   currentHp: number
   hasMoved: boolean
-  hasAttacked: boolean
+  attacksThisTurn: Position[]
   abilityCooldown: number
   isAbilityActive: boolean
   statuses: StatusEffect[]

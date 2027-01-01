@@ -29,7 +29,7 @@
         : 'border-neutral-600'
 
     let bgClass = ''
-    if (state === 'attack') bgClass = 'bg-rose-400/10 hover:bg-rose-400/30'
+    if (state === 'attack') bgClass = 'bg-rose-400/15 hover:bg-rose-400/30'
     else if (state === 'remove') bgClass = 'hover:bg-rose-400/20'
     else if (isClickableEmpty || unit) bgClass = 'hover:bg-neutral-700'
 

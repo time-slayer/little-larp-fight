@@ -110,7 +110,9 @@
     }
 
     if (selectedUnit && attackUnit(game, selectedUnit.id, unit.id)) {
-      selectedUnitId = null
+      if (getValidAttacks(selectedUnit, game.units).length === 0) {
+        selectedUnitId = null
+      }
     }
   }
 

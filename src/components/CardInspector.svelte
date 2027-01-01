@@ -25,7 +25,11 @@
   })
 </script>
 
-<div class="w-52 p-4 border border-neutral-600 rounded-md flex flex-col gap-3">
+<div
+  class="w-52 p-4 border border-neutral-600 rounded-md flex flex-col gap-3 {isP1
+    ? 'bg-sky-400/3'
+    : 'bg-violet-400/3'}"
+>
   <span class="h-1 w-full rounded-full {isP1 ? 'bg-sky-400' : 'bg-violet-400'}"
   ></span>
 
@@ -64,38 +68,34 @@
     </div>
   {/if}
 
-  <!-- TODO: remove ability check after abilities will be added for every card -->
-  {#if ability}
-    <div class="pt-3 border-t border-neutral-600 flex flex-col gap-2">
-      <div class="flex justify-between text-sm">
-        <span class="font-medium text-neutral-100">{ability.name}</span>
-        <div class="flex flex-col items-end text-neutral-300">
-          <span class="capitalize">{ability.type}</span>
-          {#if ability.type === 'active'}
-            <span class="text-xs">CD {ability.cooldown}</span>
-          {/if}
-        </div>
+  <div class="pt-3 border-t border-neutral-600 flex flex-col gap-2">
+    <div class="flex justify-between text-sm">
+      <span class="font-medium text-neutral-100">{ability.name}</span>
+      <div class="flex flex-col items-end text-neutral-300">
+        <span class="capitalize">{ability.type}</span>
+        {#if ability.type === 'active'}
+          <span class="text-xs">CD {ability.cooldown}</span>
+        {/if}
       </div>
-
-      <p class="text-sm text-neutral-300">{ability.description}</p>
-
-      {#if ability.type === 'active'}
-        <button
-          type="button"
-          disabled={!canActivateAbility}
-          onclick={onActivateAbility}
-          class="
-            px-3 py-1.5 rounded-md border text-sm transition-colors {abilityButtonClasses}"
-        >
-          {#if unit.isAbilityActive}
-            Active
-          {:else if unit.abilityCooldown > 0}
-            Cooldown {unit.abilityCooldown}/{ability.cooldown}
-          {:else}
-            Activate
-          {/if}
-        </button>
-      {/if}
     </div>
-  {/if}
+
+    <p class="text-sm text-neutral-300">{ability.description}</p>
+
+    {#if ability.type === 'active'}
+      <button
+        type="button"
+        disabled={!canActivateAbility}
+        onclick={onActivateAbility}
+        class="px-3 py-1.5 rounded-md border text-sm transition-colors {abilityButtonClasses}"
+      >
+        {#if unit.isAbilityActive}
+          Active
+        {:else if unit.abilityCooldown > 0}
+          Cooldown {unit.abilityCooldown}/{ability.cooldown}
+        {:else}
+          Activate
+        {/if}
+      </button>
+    {/if}
+  </div>
 </div>

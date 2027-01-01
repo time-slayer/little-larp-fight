@@ -7,7 +7,7 @@ import type {
   GameState,
   UnitPlacement,
 } from '../types'
-import { ABILITY_HANDLERS } from './abilities'
+import { getAbilityHandler } from './abilities'
 import { MOCK_CARDS } from './cards'
 import { isStunned, tickStatuses } from './statuses'
 
@@ -39,7 +39,7 @@ function spawnUnit({ cardId, owner, pos }: UnitPlacement): Unit {
     pos: { x: pos.x, y: pos.y },
     currentHp: card.hp,
     hasMoved: false,
-    hasAttacked: false,
+    attacksThisTurn: [],
     abilityCooldown: 0,
     isAbilityActive: false,
     statuses: [],
@@ -105,14 +105,14 @@ function getUnitById(unitId: string, units: readonly Unit[]): Unit | undefined {
 }
 
 export function getValidMoves(unit: Unit, units: readonly Unit[]): Position[] {
-  if (unit.hasMoved || unit.hasAttacked || isStunned(unit)) return []
+  if (unit.hasMoved || hasAttacked(unit) || isStunned(unit)) return []
 
   const moves: Position[] = []
 
   for (const { dx, dy } of MOVE_OFFSETS) {
-    const target: Position = { x: unit.pos.x + dx, y: unit.pos.y + dy }
-    if (isInsideBoard(target) && !getUnitAt(target, units)) {
-      moves.push(target)
+    const targetPos: Position = { x: unit.pos.x + dx, y: unit.pos.y + dy }
+    if (isInsideBoard(targetPos) && !getUnitAt(targetPos, units)) {
+      moves.push(targetPos)
     }
   }
 
@@ -122,7 +122,7 @@ export function getValidMoves(unit: Unit, units: readonly Unit[]): Position[] {
 export function moveUnit(
   state: GameState,
   unitId: string,
-  target: Position
+  targetPos: Position
 ): boolean {
   if (state.winner) return false
 
@@ -130,12 +130,25 @@ export function moveUnit(
   if (!unit || unit.owner !== state.currentPlayer) return false
 
   const validMoves = getValidMoves(unit, state.units)
-  const isValid = validMoves.some((move) => isSamePosition(move, target))
+  const isValid = validMoves.some((move) => isSamePosition(move, targetPos))
   if (!isValid) return false
 
-  unit.pos = { x: target.x, y: target.y }
+  unit.pos = { x: targetPos.x, y: targetPos.y }
   unit.hasMoved = true
   return true
+}
+
+// --- Attack ---
+function hasAttacked(unit: Unit): boolean {
+  return unit.attacksThisTurn.length > 0
+}
+
+function canAttackPosition(unit: Unit, targetPos: Position): boolean {
+  const handler = getAbilityHandler(unit.card.ability.id)
+
+  return handler.canAttackPosition
+    ? handler.canAttackPosition(unit, targetPos)
+    : !hasAttacked(unit)
 }
 
 export function getAttackRange(unit: Unit): Position[] {
@@ -143,12 +156,12 @@ export function getAttackRange(unit: Unit): Position[] {
   const tiles: Position[] = []
 
   for (const { dx, dy } of unit.card.attackPattern) {
-    const target: Position = {
+    const targetPos: Position = {
       x: unit.pos.x + dx * dir,
       y: unit.pos.y + dy * dir,
     }
-    if (isInsideBoard(target)) {
-      tiles.push(target)
+    if (isInsideBoard(targetPos)) {
+      tiles.push(targetPos)
     }
   }
 
@@ -159,11 +172,13 @@ export function getValidAttacks(
   unit: Unit,
   units: readonly Unit[]
 ): Position[] {
-  if (unit.hasAttacked || isStunned(unit)) return []
+  if (isStunned(unit)) return []
 
   const attacks: Position[] = []
 
   for (const pos of getAttackRange(unit)) {
+    if (!canAttackPosition(unit, pos)) continue
+
     const targetUnit = getUnitAt(pos, units)
     if (targetUnit && targetUnit.owner !== unit.owner) {
       attacks.push(pos)
@@ -191,13 +206,10 @@ export function attackUnit(
   if (!isValid) return false
 
   target.currentHp -= attacker.card.attack
-  attacker.hasAttacked = true
+  attacker.attacksThisTurn.push({ x: target.pos.x, y: target.pos.y })
 
-  // call ability hook
-  // TODO: remove ability check when abilities will be added to all cards
-  if (attacker.card.ability) {
-    ABILITY_HANDLERS[attacker.card.ability.id].onAttack?.(attacker, target)
-  }
+  const handler = getAbilityHandler(attacker.card.ability.id)
+  handler.onAttack?.(attacker, target)
 
   if (target.currentHp <= 0) {
     removeUnit(state, target.id)
@@ -236,7 +248,7 @@ export function endTurn(state: GameState): void {
   for (const unit of state.units) {
     if (unit.owner === state.currentPlayer) {
       unit.hasMoved = false
-      unit.hasAttacked = false
+      unit.attacksThisTurn = []
       if (unit.abilityCooldown > 0) {
         unit.abilityCooldown -= 1
       }
@@ -294,11 +306,10 @@ export function canActivateAbility(state: GameState, unit: Unit): boolean {
   if (isStunned(unit)) return false
 
   const ability = unit.card.ability
-  // TODO: remove "!ability ||" check after adding abilities for every card
-  if (!ability || ability.type !== 'active') return false
+  if (ability.type !== 'active') return false
   if (unit.abilityCooldown > 0) return false
 
-  const handler = ABILITY_HANDLERS[ability.id]
+  const handler = getAbilityHandler(ability.id)
   return handler.canActivate ? handler.canActivate(unit) : true
 }
 
@@ -307,10 +318,10 @@ export function activateAbility(state: GameState, unitId: string): boolean {
   if (!unit || !canActivateAbility(state, unit)) return false
 
   const ability = unit.card.ability
-  // TODO: remove ability check after adding abilities for every card
-  if (!ability || ability.type !== 'active') return false
+  if (ability.type !== 'active') return false
 
-  ABILITY_HANDLERS[ability.id].onActivate?.(unit)
+  const handler = getAbilityHandler(ability.id)
+  handler.onActivate?.(unit)
   unit.abilityCooldown = ability.cooldown
   return true
 }

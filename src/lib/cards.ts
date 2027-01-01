@@ -13,6 +13,15 @@ export const MOCK_CARDS = {
       { dx: 1, dy: -1 }, // top-rignt
       { dx: 0, dy: -1 }, // top
     ],
+    // stub until knight ability is implemented
+    // TODO: write knight ability name and desc
+    ability: {
+      id: 'knight_shield',
+      name: '',
+      description: '',
+      type: 'active',
+      cooldown: 3,
+    },
   },
   golem: {
     name: 'Golem',
@@ -49,6 +58,13 @@ export const MOCK_CARDS = {
       { dx: 1, dy: -2 },
       { dx: 1, dy: -3 },
     ],
+    ability: {
+      id: 'twin_dual_shot',
+      name: 'Dual Shot',
+      description:
+        'Can attack once on the left side and once on the right side each turn',
+      type: 'passive',
+    },
   },
 } satisfies Record<string, CardDefinition>
 
