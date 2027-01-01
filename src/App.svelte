@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CardInspector from './components/CardInspector.svelte'
   import CardPreview from './components/CardPreview.svelte'
   import GameBoard from './components/GameBoard.svelte'
   import SandboxControls, {
@@ -7,7 +8,9 @@
   import type { TileState } from './components/Tile.svelte'
   import type { CardId } from './lib/cards'
   import {
+    activateAbility,
     attackUnit,
+    canActivateAbility,
     canStartGame,
     createGameState,
     endTurn,
@@ -259,7 +262,13 @@
   />
 
   <aside>
-    {#if mode === 'setup'}
+    {#if mode === 'play' && selectedUnit}
+      <CardInspector
+        unit={selectedUnit}
+        canActivateAbility={canActivateAbility(game, selectedUnit)}
+        onActivateAbility={() => activateAbility(game, selectedUnit.id)}
+      />
+    {:else if mode === 'setup'}
       <CardPreview
         cardId={previewCardId}
         owner={previewCardOwner}

@@ -7,7 +7,9 @@ import type {
   GameState,
   UnitPlacement,
 } from '../types'
+import { ABILITY_HANDLERS } from './abilities'
 import { MOCK_CARDS } from './cards'
+import { isStunned, tickStatuses } from './statuses'
 
 export const BOARD_CONFIG = {
   columns: 4,
@@ -38,6 +40,9 @@ function spawnUnit({ cardId, owner, pos }: UnitPlacement): Unit {
     currentHp: card.hp,
     hasMoved: false,
     hasAttacked: false,
+    abilityCooldown: 0,
+    isAbilityActive: false,
+    statuses: [],
   }
 }
 
@@ -100,7 +105,7 @@ function getUnitById(unitId: string, units: readonly Unit[]): Unit | undefined {
 }
 
 export function getValidMoves(unit: Unit, units: readonly Unit[]): Position[] {
-  if (unit.hasMoved || unit.hasAttacked) return []
+  if (unit.hasMoved || unit.hasAttacked || isStunned(unit)) return []
 
   const moves: Position[] = []
 
@@ -154,7 +159,7 @@ export function getValidAttacks(
   unit: Unit,
   units: readonly Unit[]
 ): Position[] {
-  if (unit.hasAttacked) return []
+  if (unit.hasAttacked || isStunned(unit)) return []
 
   const attacks: Position[] = []
 
@@ -185,8 +190,14 @@ export function attackUnit(
   const isValid = validAttacks.some((pos) => isSamePosition(pos, target.pos))
   if (!isValid) return false
 
-  target.currentHp -= attacker.card.atk
+  target.currentHp -= attacker.card.attack
   attacker.hasAttacked = true
+
+  // call ability hook
+  // TODO: remove ability check when abilities will be added to all cards
+  if (attacker.card.ability) {
+    ABILITY_HANDLERS[attacker.card.ability.id].onAttack?.(attacker, target)
+  }
 
   if (target.currentHp <= 0) {
     removeUnit(state, target.id)
@@ -211,12 +222,24 @@ function getNextPlayer(current: PlayerId): PlayerId {
 }
 
 export function endTurn(state: GameState): void {
+  if (state.winner) return
+
+  for (const unit of state.units) {
+    if (unit.owner === state.currentPlayer) {
+      tickStatuses(unit)
+      unit.isAbilityActive = false
+    }
+  }
+
   state.currentPlayer = getNextPlayer(state.currentPlayer)
 
   for (const unit of state.units) {
     if (unit.owner === state.currentPlayer) {
       unit.hasMoved = false
       unit.hasAttacked = false
+      if (unit.abilityCooldown > 0) {
+        unit.abilityCooldown -= 1
+      }
     }
   }
 }
@@ -262,5 +285,32 @@ export function teleportUnit(
   }
 
   unit.pos = { x: target.x, y: target.y }
+  return true
+}
+
+export function canActivateAbility(state: GameState, unit: Unit): boolean {
+  if (state.winner) return false
+  if (unit.owner !== state.currentPlayer) return false
+  if (isStunned(unit)) return false
+
+  const ability = unit.card.ability
+  // TODO: remove "!ability ||" check after adding abilities for every card
+  if (!ability || ability.type !== 'active') return false
+  if (unit.abilityCooldown > 0) return false
+
+  const handler = ABILITY_HANDLERS[ability.id]
+  return handler.canActivate ? handler.canActivate(unit) : true
+}
+
+export function activateAbility(state: GameState, unitId: string): boolean {
+  const unit = getUnitById(unitId, state.units)
+  if (!unit || !canActivateAbility(state, unit)) return false
+
+  const ability = unit.card.ability
+  // TODO: remove ability check after adding abilities for every card
+  if (!ability || ability.type !== 'active') return false
+
+  ABILITY_HANDLERS[ability.id].onActivate?.(unit)
+  unit.abilityCooldown = ability.cooldown
   return true
 }

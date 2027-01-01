@@ -1,13 +1,13 @@
-import type { BaseCard } from '../types'
+import type { CardDefinition } from '../types'
 
 export const MOCK_CARDS = {
   knight: {
     name: 'Knight',
     role: 'warrior',
-    lvl: 2,
+    level: 2,
     hp: 4,
-    def: 2,
-    atk: 1,
+    shield: 2,
+    attack: 1,
     attackPattern: [
       { dx: -1, dy: -1 }, // top-left
       { dx: 1, dy: -1 }, // top-rignt
@@ -17,21 +17,28 @@ export const MOCK_CARDS = {
   golem: {
     name: 'Golem',
     role: 'tank',
-    lvl: 3,
+    level: 3,
     hp: 9,
-    atk: 1,
+    attack: 1,
     attackPattern: [
       { dx: -1, dy: 0 }, // left
       { dx: 1, dy: 0 }, // rignt
       { dx: 0, dy: -1 }, // top
     ],
+    ability: {
+      id: 'golem_stun',
+      name: 'Heavy Slam',
+      description: 'Next attack this turn stuns the target for 1 turn',
+      type: 'active',
+      cooldown: 3,
+    },
   },
   twin: {
     name: 'Twin',
     role: 'ranger',
-    lvl: 4,
+    level: 4,
     hp: 3,
-    atk: 2,
+    attack: 2,
     attackPattern: [
       { dx: -1, dy: 0 },
       { dx: -1, dy: -1 },
@@ -43,7 +50,7 @@ export const MOCK_CARDS = {
       { dx: 1, dy: -3 },
     ],
   },
-} satisfies Record<string, BaseCard>
+} satisfies Record<string, CardDefinition>
 
 export type CardId = keyof typeof MOCK_CARDS
 

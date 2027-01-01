@@ -21,7 +21,7 @@
 
   <div class="flex flex-col gap-1">
     <div class="flex justify-between text-sm text-neutral-300">
-      <span>ATK {unit.card.atk}</span>
+      <span>ATK {unit.card.attack}</span>
       <span>{unit.currentHp}/{unit.card.hp}</span>
     </div>
     <div class="w-full h-2 rounded-full bg-neutral-600 overflow-hidden">

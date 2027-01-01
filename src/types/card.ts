@@ -1,41 +1,55 @@
+import type { AbilityId } from '../lib/abilities'
 import type { CardId } from '../lib/cards'
 import type { Offset, Position } from './game'
 import type { PlayerId } from './player'
 
-export type BaseCard = Readonly<{
-  name: string
-  role: CardRole
-  lvl: number
-  hp: number
-  def?: number
-  atk: number
-  attackPattern: Offset[]
-  ability?: Ability
-}>
-
 export type CardRole = 'warrior' | 'ranger' | 'tank'
 
-export interface Ability {
-  id: string
-  name: string
-  description: string
-  type: 'ACTIVE' | 'PASSIVE'
-  trigger: 'ON_ATTACK' | 'ON_ACTIVATE'
-  cooldown?: number
-  payload: {
-    statusType?: 'STUN' | 'WEAKEN'
-    duration?: number
-    targetPattern: Offset[]
-  }
+export interface CardDefinition {
+  readonly name: string
+  readonly role: CardRole
+  readonly level: number
+  readonly hp: number
+  readonly attack: number
+  readonly shield?: number
+  readonly attackPattern: Offset[]
+  readonly ability?: CardAbility
 }
+
+export type StatusType = 'stun'
+
+export interface StatusEffect {
+  readonly type: StatusType
+  turnsLeft: number
+}
+
+interface Ability {
+  readonly id: AbilityId
+  readonly name: string
+  readonly description: string
+}
+
+interface ActiveAbility extends Ability {
+  readonly type: 'active'
+  readonly cooldown: number
+}
+
+interface PassiveAbility extends Ability {
+  readonly type: 'passive'
+}
+
+export type CardAbility = ActiveAbility | PassiveAbility
 
 export interface Unit {
   readonly id: string
   readonly cardId: CardId
-  readonly card: BaseCard
+  readonly card: CardDefinition
   readonly owner: PlayerId
   pos: Position
   currentHp: number
   hasMoved: boolean
   hasAttacked: boolean
+  abilityCooldown: number
+  isAbilityActive: boolean
+  statuses: StatusEffect[]
 }
